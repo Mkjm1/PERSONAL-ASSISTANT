@@ -182,6 +182,14 @@
                 android:textSize="16sp" />
 
             <ImageButton
+                android:id="@+id/btnCall"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/circle_surface"
+                android:contentDescription="اتصال مباشر"
+                android:src="@drawable/ic_call" />
+
+            <ImageButton
                 android:id="@+id/btnSend"
                 android:layout_width="46dp"
                 android:layout_height="46dp"

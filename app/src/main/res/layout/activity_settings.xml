@@ -69,11 +69,26 @@
                 <EditText android:id="@+id/countryCode" style="@style/Field" android:inputType="number" android:textDirection="ltr" />
             </LinearLayout>
 
+            <!-- live call -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="📞  الاتصال المباشر" />
+                <TextView style="@style/Hint"
+                    android:text="احجي ويا المساعد مثل مكالمة: صوت طبيعي، يرد فوراً، وتكدر تقاطعه. اضغط زر 📞 جنب المايك." />
+                <TextView style="@style/Label" android:text="صوت المساعد" />
+                <Spinner android:id="@+id/voice" android:layout_width="match_parent"
+                    android:layout_height="52dp" android:background="@drawable/field_bg" />
+                <TextView style="@style/Label" android:text="موديل الاتصال" />
+                <EditText android:id="@+id/liveModel" style="@style/Field" android:inputType="text" android:textDirection="ltr" />
+                <CheckBox android:id="@+id/sideKeyLive" style="@style/Check" android:text="الزر الجانبي يفتح الاتصال المباشر فوراً" />
+            </LinearLayout>
+
             <!-- voice -->
             <LinearLayout style="@style/Section">
-                <TextView style="@style/SectionTitle" android:text="🎙  الصوت" />
-                <CheckBox android:id="@+id/speak" style="@style/Check" android:text="اقرأ الرد بصوت لما أحجي بالمايك" />
-                <CheckBox android:id="@+id/autoListen" style="@style/Check" android:text="من أضغط الزر الجانبي، ابدي السماع فوراً" />
+                <TextView style="@style/SectionTitle" android:text="🎙  البصمة والصوت" />
+                <TextView style="@style/Hint"
+                    android:text="زر المايك يحول حجيك لكتابة بالمربع، وإنت تضغط إرسال." />
+                <CheckBox android:id="@+id/autoListen" style="@style/Check" android:text="من أضغط الزر الجانبي، ابدي البصمة فوراً" />
+                <CheckBox android:id="@+id/speak" style="@style/Check" android:text="اقرأ الردود المكتوبة بصوت التلفون (روبوتي)" />
             </LinearLayout>
 
             <TextView android:id="@+id/save" style="@style/BtnPrimary" android:layout_marginTop="0dp"

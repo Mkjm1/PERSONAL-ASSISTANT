@@ -19,7 +19,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /** Executes Gemini function calls. Must be called on the main thread. */
-class ToolExecutor(private val act: ChatBase) {
+class ToolExecutor(private val act: android.app.Activity, private val host: ChatBase?) {
 
     private val prefs = Prefs(act)
 
@@ -371,8 +371,9 @@ class ToolExecutor(private val act: ChatBase) {
             }
         }
         if (!has(Manifest.permission.RECORD_AUDIO)) return err("Microphone: $permHint")
-        act.pendingRecord = true
-        act.pendingRecordTarget = target
+        val h = host ?: return err("Voice-note recording is not available during a live call. Tell the user to ask for it from the chat screen.")
+        h.pendingRecord = true
+        h.pendingRecordTarget = target
         return ok("Recording starts right after you finish speaking. The user presses (إيقاف) to stop" +
             if (target != null) ", then WhatsApp opens to send it to $who." else ", then it is saved and can be shared.")
     }

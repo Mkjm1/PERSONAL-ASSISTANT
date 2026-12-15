@@ -9,7 +9,10 @@ import android.os.Environment
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
+import android.widget.Spinner
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -48,6 +51,24 @@ class SettingsActivity : Activity() {
         val cc = findViewById<EditText>(R.id.countryCode)
         val speak = findViewById<CheckBox>(R.id.speak)
         val autoListen = findViewById<CheckBox>(R.id.autoListen)
+        val liveModel = findViewById<EditText>(R.id.liveModel)
+        val sideKeyLive = findViewById<CheckBox>(R.id.sideKeyLive)
+        val voice = findViewById<Spinner>(R.id.voice)
+        val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Prefs.VOICES.map { it.second }) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+                (super.getView(position, convertView, parent) as TextView).apply {
+                    setTextColor(getColor(R.color.text)); textSize = 15f; setPadding(dp(14), 0, dp(14), 0)
+                }
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View =
+                (super.getDropDownView(position, convertView, parent) as TextView).apply {
+                    setTextColor(getColor(R.color.text)); setBackgroundColor(getColor(R.color.surface))
+                    textSize = 15f; setPadding(dp(16), dp(14), dp(16), dp(14))
+                }
+        }
+        voice.adapter = adapter
+        voice.setSelection(Prefs.VOICES.indexOfFirst { it.first == prefs.voice }.coerceAtLeast(0))
+        liveModel.setText(prefs.liveModel)
+        sideKeyLive.isChecked = prefs.sideKeyLive
 
         name.setText(prefs.userName)
         apiKey.setText(prefs.apiKey)
@@ -63,6 +84,9 @@ class SettingsActivity : Activity() {
             prefs.countryCode = cc.text.toString()
             prefs.speak = speak.isChecked
             prefs.autoListen = autoListen.isChecked
+            prefs.liveModel = liveModel.text.toString()
+            prefs.sideKeyLive = sideKeyLive.isChecked
+            prefs.voice = Prefs.VOICES[voice.selectedItemPosition.coerceIn(0, Prefs.VOICES.size - 1)].first
             Toast.makeText(this, "انحفظ ✅", Toast.LENGTH_SHORT).show()
             finish()
         }

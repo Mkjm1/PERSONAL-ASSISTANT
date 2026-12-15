@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/call_bg"
+    android:gravity="center_horizontal"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:paddingTop="40dp"
+    android:paddingBottom="36dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="مساعدي"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/callStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="يتصل…"
+        android:textColor="#A9B4D0"
+        android:textSize="15sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <View
+            android:id="@+id/orbGlow"
+            android:layout_width="300dp"
+            android:layout_height="300dp"
+            android:layout_gravity="center"
+            android:background="@drawable/orb_glow" />
+
+        <View
+            android:id="@+id/orb"
+            android:layout_width="170dp"
+            android:layout_height="170dp"
+            android:layout_gravity="center"
+            android:background="@drawable/orb"
+            android:elevation="10dp" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/captionUser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="start"
+        android:gravity="center"
+        android:maxLines="2"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:textColor="#8C97B5"
+        android:textDirection="anyRtl"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/captionModel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="28dp"
+        android:ellipsize="start"
+        android:gravity="center"
+        android:maxLines="4"
+        android:minLines="2"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:textColor="#FFFFFF"
+        android:textDirection="anyRtl"
+        android:textSize="19sp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnSpeaker"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/call_btn_on"
+            android:contentDescription="السماعة"
+            android:src="@drawable/ic_volume" />
+
+        <ImageButton
+            android:id="@+id/btnEnd"
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            android:layout_marginStart="30dp"
+            android:layout_marginEnd="30dp"
+            android:background="@drawable/call_end_bg"
+            android:contentDescription="إنهاء"
+            android:elevation="6dp"
+            android:src="@drawable/ic_call_end" />
+
+        <ImageButton
+            android:id="@+id/btnMute"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/call_btn"
+            android:contentDescription="كتم"
+            android:src="@drawable/ic_mic_w" />
+    </LinearLayout>
+</LinearLayout>

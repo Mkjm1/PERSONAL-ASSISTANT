@@ -26,9 +26,23 @@ class Prefs(ctx: Context) {
         get() = sp.getString("lang", "ar-IQ") ?: "ar-IQ"
         set(v) = sp.edit().putString("lang", v).apply()
 
+    /** Read written replies with the phone's built-in voice (off: it sounds robotic). */
     var speak: Boolean
-        get() = sp.getBoolean("speak", true)
-        set(v) = sp.edit().putBoolean("speak", v).apply()
+        get() = sp.getBoolean("speak_tts", false)
+        set(v) = sp.edit().putBoolean("speak_tts", v).apply()
+
+    var liveModel: String
+        get() = (sp.getString("live_model", "") ?: "").ifBlank { DEFAULT_LIVE_MODEL }
+        set(v) = sp.edit().putString("live_model", v.trim()).apply()
+
+    var voice: String
+        get() = sp.getString("voice", "Puck") ?: "Puck"
+        set(v) = sp.edit().putString("voice", v).apply()
+
+    /** Side key opens the live call directly. */
+    var sideKeyLive: Boolean
+        get() = sp.getBoolean("side_key_live", false)
+        set(v) = sp.edit().putBoolean("side_key_live", v).apply()
 
     var autoListen: Boolean
         get() = sp.getBoolean("auto_listen", true)
@@ -57,5 +71,18 @@ class Prefs(ctx: Context) {
 
     companion object {
         const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
+        const val DEFAULT_LIVE_MODEL = "gemini-3.8-live"
+        const val FALLBACK_LIVE_MODEL = "gemini-3.1-flash-live-preview"
+
+        /** Gemini voices: id to Arabic label. */
+        val VOICES = listOf(
+            "Puck" to "Puck — رجالي، حيوي",
+            "Charon" to "Charon — رجالي، هادئ",
+            "Orus" to "Orus — رجالي، ثابت",
+            "Fenrir" to "Fenrir — رجالي، متحمس",
+            "Kore" to "Kore — نسائي، واضح",
+            "Aoede" to "Aoede — نسائي، ناعم",
+            "Zephyr" to "Zephyr — نسائي، مشرق",
+        )
     }
 }

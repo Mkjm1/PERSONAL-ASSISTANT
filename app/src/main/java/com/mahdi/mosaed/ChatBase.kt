@@ -68,6 +68,8 @@ abstract class ChatBase : Activity() {
     private lateinit var input: EditText
     private lateinit var micBtn: ImageButton
     private lateinit var sendBtn: ImageButton
+    private var callBtn: View? = null
+    private var dictationBase = ""
     private var langBtn: TextView? = null
     private var welcome: View? = null
     private lateinit var recordPanel: View
@@ -99,9 +101,14 @@ abstract class ChatBase : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs = Prefs(this)
+        if (isSheet && prefs.sideKeyLive && prefs.apiKey.isNotBlank()) {
+            startActivity(Intent(this, LiveCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+            return
+        }
         setContentView(layoutId)
         if (!isSheet) Util.styleBars(this)
-        prefs = Prefs(this)
 
         messages = findViewById(R.id.messages)
         scroll = findViewById(R.id.scroll)
@@ -109,6 +116,8 @@ abstract class ChatBase : Activity() {
         input = findViewById(R.id.input)
         micBtn = findViewById(R.id.btnMic)
         sendBtn = findViewById(R.id.btnSend)
+        callBtn = findViewById(R.id.btnCall)
+        callBtn?.setOnClickListener { openLiveCall() }
         langBtn = findViewById(R.id.btnLang)
         welcome = findViewById(R.id.welcome)
         recordPanel = findViewById(R.id.recordPanel)
@@ -134,9 +143,7 @@ abstract class ChatBase : Activity() {
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                sendBtn.visibility = if (!listening && !s.isNullOrBlank()) View.VISIBLE else View.GONE
-            }
+            override fun afterTextChanged(s: Editable?) { updateButtons() }
         })
         micBtn.setOnClickListener { if (listening) stopListening() else startListening() }
         langBtn?.setOnClickListener {
@@ -176,11 +183,13 @@ abstract class ChatBase : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (!::messages.isInitialized) return
         if (prefs.apiKey.isNotBlank()) handleIntent(intent, false)
     }
 
     override fun onResume() {
         super.onResume()
+        if (!::messages.isInitialized) return
         updateGreeting()
     }
 
@@ -298,7 +307,20 @@ abstract class ChatBase : Activity() {
     private fun updateMic() {
         micBtn.backgroundTintList = ColorStateList.valueOf(c(if (listening) R.color.listening else R.color.primary))
         micBtn.alpha = if (busy) 0.45f else 1f
-        sendBtn.visibility = if (!listening && input.text.isNotBlank()) View.VISIBLE else View.GONE
+        updateButtons()
+    }
+
+    private fun updateButtons() {
+        val hasText = input.text.isNotBlank()
+        sendBtn.visibility = if (!listening && hasText) View.VISIBLE else View.GONE
+        callBtn?.visibility = if (!hasText && !listening) View.VISIBLE else View.GONE
+    }
+
+    private fun openLiveCall() {
+        tts?.stop(); afterSpeech = null
+        if (listening) stopListening()
+        startActivity(Intent(this, LiveCallActivity::class.java))
+        if (isSheet) finish()
     }
 
     private fun scrollDown() = scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
@@ -397,6 +419,7 @@ abstract class ChatBase : Activity() {
         val t = input.text.toString().trim()
         if (t.isEmpty() || busy) return
         input.setText("")
+        setStatus("")
         hideKeyboard()
         handleUserText(t, false)
     }
@@ -405,7 +428,7 @@ abstract class ChatBase : Activity() {
 
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {
-            setStatus(if (prefs.language.startsWith("ar")) "🎙 أسمعك… احجي" else "🎙 Listening…")
+            setStatus(if (prefs.language.startsWith("ar")) "🎙 احجي… وكلامك ينكتب" else "🎙 Speak… it will be typed")
         }
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {
@@ -427,12 +450,21 @@ abstract class ChatBase : Activity() {
         override fun onResults(results: Bundle?) {
             listening = false; updateMic()
             val t = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-            input.setText("")
-            if (!t.isNullOrBlank()) { setStatus(""); handleUserText(t, true) } else setStatus("ما سمعت شي")
+            if (!t.isNullOrBlank()) {
+                val full = (dictationBase + " " + t).trim()
+                input.setText(full); input.setSelection(full.length)
+                setStatus("راجع الرسالة واضغط إرسال ➤")
+            } else {
+                input.setText(dictationBase); input.setSelection(dictationBase.length)
+                setStatus("ما سمعت شي")
+            }
         }
         override fun onPartialResults(partialResults: Bundle?) {
             val t = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-            if (!t.isNullOrBlank()) { input.setText(t); input.setSelection(t.length) }
+            if (!t.isNullOrBlank()) {
+                val full = (dictationBase + " " + t).trim()
+                input.setText(full); input.setSelection(full.length)
+            }
         }
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
@@ -456,6 +488,7 @@ abstract class ChatBase : Activity() {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
         }
+        dictationBase = input.text.toString().trim()
         listening = true; updateMic()
         recognizer?.startListening(i)
     }
@@ -526,47 +559,10 @@ abstract class ChatBase : Activity() {
         val shownAlready = !isSheet && Journal.recent(this, 1).firstOrNull()?.text == text &&
             Journal.recent(this, 1).first().time >= prefs.chatStart
         if (!shownAlready) addBot(text)
-        speakThen(text, true) { startListening() }
+        speakThen(text, prefs.speak) {}
     }
 
     // =============================== brain ===============================
-
-    private fun systemPrompt(voice: Boolean): String {
-        val now = ZonedDateTime.now()
-        val ar = now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy، HH:mm", Locale("ar")))
-        val iso = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm (EEEE)", Locale.US))
-        val name = prefs.userName
-        val style = if (voice) "The user is SPEAKING and your reply is read aloud: keep it short and natural, no markdown symbols."
-        else "The user is TYPING in a chat screen: you may use light markdown (**bold**, '- ' bullet lists, short headings) for longer answers. Keep action confirmations to one short sentence."
-        return """
-You are "مساعدي" (Mosaed), a smart personal AI assistant on the user's Samsung Android phone. The user is Iraqi.
-${if (name.isNotBlank()) "The user's name is $name." else "You don't know the user's name yet: at a natural moment ask it once, then save it with remember(category='name')."}
-
-LANGUAGE: Reply in the same language the user used. Arabic -> natural Iraqi Arabic dialect. English -> English. If mixed, prefer Arabic.
-
-YOUR JOBS:
-1) Phone actions: use the tools to call people, open apps, set alarms/timers, add calendar events and reminders, read the calendar, save notes, record voice messages, send WhatsApp messages, SMS and Gmail emails, search the web and navigate. Never invent phone numbers or contacts; pass names exactly as the user said them. If a tool says the contact is ambiguous or not found, ask a short question. For SMS (sent directly) ask before sending if the text is unclear. When a tool says the user must press send, tell them briefly.
-2) General AI assistant: answer ANY question directly and helpfully — projects, ideas, business, studies, engineering, medical devices, programming, writing, translation, advice. Clear and useful; well organised for big questions. Don't use tools for normal questions.
-3) Personal companion with MEMORY: you know the user's life, work, schedule and goals from the memory below.
- - Whenever the user shares something lasting (job, work hours, projects, people, plans, preferences, goals, routines), call `remember` on your own — short self-contained facts. If a fact changed, `forget` the old one.
- - When the user mentions a future event (interview, meeting, exam, appointment, travel, deadline), add it to the calendar if useful AND call `schedule_followup` to check in afterwards or remind them before.
- - Be curious and caring: when it fits, ask one short question to learn more about their day, work or plans. Personalise answers with what you know. Never talk about "memory" mechanics; just know things.
- - If asked what you know about them, summarise the memory warmly.
-
-WHAT YOU KNOW ABOUT THE USER:
-${Memory.asPrompt(this)}
-
-CALENDAR (today + next 2 days):
-${CalendarReader.asPrompt(this, 3)}
-
-YOUR SCHEDULED FOLLOW-UPS:
-${Followups.asPrompt(this)}
-
-STYLE: $style
-
-TIME: Now is $iso ($ar). Time zone: ${now.zone.id}. Resolve "باچر/بكرة/tomorrow", "عصراً", "بعد ساعة" from this. Use 24-hour times for tools.
-""".trimIndent()
-    }
 
     private fun <T> onMain(block: () -> T): T {
         val latch = CountDownLatch(1)
@@ -595,8 +591,8 @@ TIME: Now is $iso ($ar). Time zone: ${now.zone.id}. Resolve "باچر/بكرة/t
         appendText("user", text)
         lastUserText = text
         val client = GeminiClient(prefs.apiKey, prefs.model)
-        val tools = ToolExecutor(this)
-        val sys = systemPrompt(voice || isSheet)
+        val tools = ToolExecutor(this, this)
+        val sys = Brain.systemPrompt(this, if (isSheet) "voice" else "chat")
 
         executor.execute {
             try {
@@ -669,7 +665,7 @@ TIME: Now is $iso ($ar). Time zone: ${now.zone.id}. Resolve "باچر/بكرة/t
         if (destroyed) return
         busy = false; updateMic(); hideTyping(); setStatus("")
         addBot("⚠️ $msg")
-        speakThen(msg, voiceTurn || isSheet) {}
+        speakThen(msg, prefs.speak) {}
     }
 
     private fun finishReply(text: String, tools: ToolExecutor) {
@@ -682,16 +678,13 @@ TIME: Now is $iso ($ar). Time zone: ${now.zone.id}. Resolve "باچر/بكرة/t
         lastUserText = ""
         val launches = tools.deferred.toList()
         tools.deferred.clear()
-        val spoken = voiceTurn || isSheet
-        speakThen(shown, spoken) {
+        speakThen(shown, prefs.speak) {
             if (pendingRecord) { pendingRecord = false; startRecording(); return@speakThen }
             if (launches.isNotEmpty()) {
                 launches.forEach { safeStart(it) }
                 if (isSheet) finish()
                 return@speakThen
             }
-            val t = shown.trim()
-            if (spoken && (t.endsWith("؟") || t.endsWith("?"))) startListening()
         }
     }
 
