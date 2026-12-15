@@ -443,7 +443,10 @@ TIME: Now is $iso  ($ar). Time zone: ${now.zone.id}. Resolve words like "باچ�
                 main.post { failReply(msg) }
             } catch (e: Exception) {
                 rollbackTurn()
-                main.post { failReply("ما كدرت أتصل بالإنترنت أو صار خطأ: ${e.message}") }
+                val msg = if (e is java.io.IOException)
+                    "انقطع الاتصال بالإنترنت، تأكد من النت وحاول مرة ثانية."
+                else "صار خطأ: ${e.message}"
+                main.post { failReply(msg) }
             }
         }
     }

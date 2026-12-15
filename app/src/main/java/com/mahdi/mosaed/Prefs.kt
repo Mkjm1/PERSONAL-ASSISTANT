@@ -10,7 +10,11 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("api_key", v.trim()).apply()
 
     var model: String
-        get() = (sp.getString("model", "") ?: "").ifBlank { DEFAULT_MODEL }
+        get() {
+            val m = (sp.getString("model", "") ?: "").trim()
+            // the old default became a slow "thinking" model, move to the fast one
+            return if (m.isBlank() || m == "gemini-flash-latest") DEFAULT_MODEL else m
+        }
         set(v) = sp.edit().putString("model", v.trim()).apply()
 
     var countryCode: String
@@ -43,6 +47,6 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("evening", v.trim()).apply()
 
     companion object {
-        const val DEFAULT_MODEL = "gemini-flash-latest"
+        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
     }
 }
