@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#3D5AFE</color>
+    <color name="primary_dark">#2A3EB1</color>
+    <color name="listening">#E53935</color>
+    <color name="bg">#F4F6FB</color>
+    <color name="text">#1B1F2A</color>
+    <color name="text2">#5B6275</color>
+    <color name="bubble_user">#3D5AFE</color>
+    <color name="bubble_bot">#EEF1F8</color>
+</resources>
