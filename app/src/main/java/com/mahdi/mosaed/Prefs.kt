@@ -34,6 +34,15 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("auto_listen", true)
         set(v) = sp.edit().putBoolean("auto_listen", v).apply()
 
+    var userName: String
+        get() = sp.getString("user_name", "") ?: ""
+        set(v) = sp.edit().putString("user_name", v.trim()).apply()
+
+    /** Messages before this time belong to older chats. */
+    var chatStart: Long
+        get() = sp.getLong("chat_start", 0L)
+        set(v) = sp.edit().putLong("chat_start", v).apply()
+
     var proactive: Boolean
         get() = sp.getBoolean("proactive", true)
         set(v) = sp.edit().putBoolean("proactive", v).apply()

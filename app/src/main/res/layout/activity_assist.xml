@@ -3,7 +3,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#66000000"
+    android:background="@color/scrim"
     android:layoutDirection="rtl">
 
     <LinearLayout
@@ -13,19 +13,32 @@
         android:layout_gravity="bottom"
         android:background="@drawable/card_bg"
         android:clickable="true"
-        android:elevation="12dp"
+        android:elevation="16dp"
         android:focusable="true"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="14dp">
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/btn_secondary" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="8dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="8dp"
+                android:src="@drawable/ic_spark" />
 
             <TextView
                 android:layout_width="0dp"
@@ -40,12 +53,12 @@
                 android:id="@+id/btnLang"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:background="@drawable/pill_bg"
+                android:background="@drawable/pill"
                 android:gravity="center"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:text="عربي"
-                android:textColor="@color/primary"
+                android:textColor="@color/text"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <ImageButton
@@ -69,35 +82,39 @@
             android:id="@+id/scroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fadeScrollbars="true">
+            android:scrollbars="none">
 
             <LinearLayout
                 android:id="@+id/messages"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp" />
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp" />
         </ScrollView>
 
-        <TextView
+<TextView
             android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="2dp"
             android:textColor="@color/text2"
-            android:textSize="15sp" />
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/recordPanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/pill_bg"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/chip_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="8dp"
+            android:padding="10dp"
             android:visibility="gone">
 
             <TextView
@@ -105,56 +122,81 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@color/text" />
+                android:paddingStart="6dp"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
 
-            <Button
+            <TextView
                 android:id="@+id/recordStop"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="إيقاف" />
+                android:layout_height="38dp"
+                android:background="@drawable/btn_primary"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="إيقاف"
+                android:textColor="@color/on_primary"
+                android:textStyle="bold" />
 
-            <Button
+            <TextView
                 android:id="@+id/recordShare"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_secondary"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
                 android:text="مشاركة"
+                android:textColor="@color/text"
+                android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_margin="12dp"
+            android:background="@drawable/input_bg"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
 
             <EditText
                 android:id="@+id/input"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="اكتب أو اضغط المايك… / Type here"
+                android:background="@null"
+                android:hint="اسأل مساعدي…"
                 android:imeOptions="actionSend"
                 android:inputType="textMultiLine|textCapSentences"
-                android:maxLines="4"
+                android:maxLines="5"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="12dp"
+                android:textColor="@color/text"
+                android:textDirection="anyRtl"
                 android:textSize="16sp" />
 
             <ImageButton
                 android:id="@+id/btnSend"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/send_bg"
                 android:contentDescription="إرسال"
-                android:src="@drawable/ic_send" />
+                android:src="@drawable/ic_send"
+                android:visibility="gone" />
 
             <ImageButton
                 android:id="@+id/btnMic"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/mic_bg"
                 android:contentDescription="مايك"
-                android:elevation="4dp"
                 android:src="@drawable/ic_mic" />
         </LinearLayout>
     </LinearLayout>

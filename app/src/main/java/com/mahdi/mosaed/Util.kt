@@ -66,3 +66,59 @@ object Util {
 
     fun hasArabic(s: String) = s.any { it in '؀'..'ۿ' }
 }
+
+object Ui {
+    fun isNight(a: android.app.Activity) =
+        (a.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+}
+
+/** Light status/navigation bar icons on the light theme. */
+@Suppress("DEPRECATION")
+fun Util.styleBars(a: android.app.Activity) {
+    if (Ui.isNight(a)) return
+    var flags = a.window.decorView.systemUiVisibility or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+    if (android.os.Build.VERSION.SDK_INT >= 27) flags = flags or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    a.window.decorView.systemUiVisibility = flags
+}
+
+/** Tiny markdown renderer: **bold**, # headings, - bullets. */
+object Md {
+    private val bold = Regex("\\*\\*(.+?)\\*\\*")
+    private val heading = Regex("^#{1,6}\\s+")
+    private val bullet = Regex("^\\s*[-*•]\\s+")
+    private val single = Regex("(?<![*])[*](?![*])")
+
+    fun render(src: String): CharSequence {
+        val lines = src.replace("\r", "").trim().split("\n")
+        val sb = android.text.SpannableStringBuilder()
+        lines.forEachIndexed { i, raw ->
+            var line = raw.trimEnd()
+            var isHeading = false
+            heading.find(line)?.let { line = line.substring(it.range.last + 1); isHeading = true }
+            bullet.find(line)?.let { line = "•  " + line.substring(it.range.last + 1) }
+            line = line.replace("`", "").replace(single, "")
+            val start = sb.length
+            var last = 0
+            for (m in bold.findAll(line)) {
+                sb.append(line, last, m.range.first)
+                val s = sb.length
+                sb.append(m.groupValues[1])
+                sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s, sb.length,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                last = m.range.last + 1
+            }
+            sb.append(line, last, line.length)
+            if (isHeading && sb.length > start) {
+                sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, sb.length,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(android.text.style.RelativeSizeSpan(1.12f), start, sb.length,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            if (i < lines.size - 1) sb.append("\n")
+        }
+        return sb
+    }
+
+    fun plain(src: String) = render(src).toString()
+}

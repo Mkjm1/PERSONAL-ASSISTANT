@@ -129,9 +129,9 @@ ${Journal.asPrompt(ctx, 12)}
         if (Build.VERSION.SDK_INT >= 33 && !Util.has(ctx, Manifest.permission.POST_NOTIFICATIONS)) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, "متابعة وتذكيرات المساعد", NotificationManager.IMPORTANCE_HIGH))
-        val open = Intent(ctx, AssistActivity::class.java)
+        val open = Intent(ctx, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra(AssistActivity.EXTRA_PROACTIVE, text)
+            .putExtra(ChatBase.EXTRA_PROACTIVE, text)
         val rc = (System.currentTimeMillis() % 100_000).toInt()
         val pi = PendingIntent.getActivity(ctx, rc, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL)

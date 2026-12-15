@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#131314</color>
+    <color name="surface">#1E1F20</color>
+    <color name="surface2">#2A2B2E</color>
+    <color name="divider">#2D2F31</color>
+    <color name="text">#E3E3E3</color>
+    <color name="text2">#A2A6AC</color>
+    <color name="primary">#7EA6FF</color>
+    <color name="primary_dark">#5C8AF5</color>
+    <color name="on_primary">#0B1A3A</color>
+    <color name="listening">#FF6B6F</color>
+    <color name="bubble_user">#2A2B2E</color>
+    <color name="scrim">#80000000</color>
+</resources>

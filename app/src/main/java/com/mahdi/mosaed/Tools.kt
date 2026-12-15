@@ -19,7 +19,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /** Executes Gemini function calls. Must be called on the main thread. */
-class ToolExecutor(private val act: AssistActivity) {
+class ToolExecutor(private val act: ChatBase) {
 
     private val prefs = Prefs(act)
 
@@ -401,7 +401,12 @@ class ToolExecutor(private val act: AssistActivity) {
     private fun remember(a: JSONObject): JSONObject {
         val fact = a.optString("fact").trim()
         if (fact.isEmpty()) return err("Empty fact.")
-        val added = Memory.add(act, fact, a.optString("category").ifBlank { "other" })
+        val category = a.optString("category").ifBlank { "other" }
+        if (category == "name") {
+            prefs.userName = fact.take(40)
+            return ok("Name saved: $fact")
+        }
+        val added = Memory.add(act, fact, category)
         return ok(if (added) "Saved to memory." else "Already in memory.")
     }
 
@@ -495,8 +500,8 @@ class ToolExecutor(private val act: AssistActivity) {
   "parameters":{"type":"OBJECT","properties":{"query":{"type":"STRING"}},"required":["query"]}},
  {"name":"remember","description":"Save a lasting fact about the user to long-term memory: personal info, work, job, projects, schedule/routine, people in their life, preferences, goals, health routines they mention. Call this on your own whenever the user shares something worth remembering.",
   "parameters":{"type":"OBJECT","properties":{
-    "fact":{"type":"STRING","description":"One short, self-contained fact, e.g. 'Works as a medical devices engineer at X, shift 8am-4pm'."},
-    "category":{"type":"STRING","enum":["personal","work","schedule","people","preferences","goals","health","projects","other"]}},"required":["fact","category"]}},
+    "fact":{"type":"STRING","description":"One short, self-contained fact, e.g. 'Works as a medical devices engineer at X, shift 8am-4pm'. For category 'name' give ONLY the user's first name."},
+    "category":{"type":"STRING","enum":["name","personal","work","schedule","people","preferences","goals","health","projects","other"]}},"required":["fact","category"]}},
  {"name":"forget","description":"Delete facts from memory when the user asks you to forget something or a fact is no longer true.",
   "parameters":{"type":"OBJECT","properties":{"query":{"type":"STRING"}},"required":["query"]}},
  {"name":"schedule_followup","description":"Schedule yourself to check in with the user later with a notification: ask how something went (interview, exam, meeting, trip), remind them of a task, or follow up on a goal.",

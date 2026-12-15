@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:layoutDirection="rtl"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="رجوع"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="الإعدادات"
+            android:textColor="@color/text"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- about you -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="👤  عنك" />
+                <TextView style="@style/Label" android:layout_marginTop="4dp" android:text="اسمك (حتى يرحب بيك المساعد)" />
+                <EditText android:id="@+id/userName" style="@style/Field" android:hint="مثلاً: مهدي" android:inputType="textPersonName" />
+            </LinearLayout>
+
+            <!-- gemini -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🔑  مفتاح Gemini" />
+                <TextView
+                    style="@style/Hint"
+                    android:autoLink="web"
+                    android:text="خذ مفتاح مجاني من: https://aistudio.google.com/apikey" />
+                <EditText android:id="@+id/apiKey" style="@style/Field" android:layout_marginTop="10dp"
+                    android:hint="الصق المفتاح هنا" android:inputType="textPassword" android:textDirection="ltr" />
+                <TextView style="@style/Label" android:text="الموديل (السريع: gemini-3.5-flash-lite • الأذكى: gemini-3.8-flash)" />
+                <EditText android:id="@+id/model" style="@style/Field" android:inputType="text" android:textDirection="ltr" />
+                <TextView style="@style/Label" android:text="رمز الدولة لأرقام الواتساب" />
+                <EditText android:id="@+id/countryCode" style="@style/Field" android:inputType="number" android:textDirection="ltr" />
+            </LinearLayout>
+
+            <!-- voice -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🎙  الصوت" />
+                <CheckBox android:id="@+id/speak" style="@style/Check" android:text="اقرأ الرد بصوت لما أحجي بالمايك" />
+                <CheckBox android:id="@+id/autoListen" style="@style/Check" android:text="من أضغط الزر الجانبي، ابدي السماع فوراً" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/save" style="@style/BtnPrimary" android:layout_marginTop="0dp"
+                android:layout_marginBottom="12dp" android:text="حفظ" />
+
+            <!-- permissions -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🔐  الصلاحيات" />
+                <TextView android:id="@+id/permStatus" style="@style/Hint" />
+                <TextView android:id="@+id/perms" style="@style/BtnSecondary" android:text="منح الصلاحيات" />
+            </LinearLayout>
+
+            <!-- side key -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="📱  الزر الجانبي" />
+                <TextView
+                    style="@style/Hint"
+                    android:text="١) اضغط الزر الجوة ← تطبيق المساعد الرقمي ← تطبيق مساعدة الجهاز ← اختار مساعدي.\n٢) بالسامسونج: الإعدادات ← ميزات متقدمة ← الزر الجانبي ← الضغط مع الاستمرار ← تنشيط المساعد الرقمي." />
+                <TextView android:id="@+id/defaultAssist" style="@style/BtnSecondary" android:text="فتح إعدادات التطبيقات الافتراضية" />
+            </LinearLayout>
+
+            <!-- proactive -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🔔  المتابعة اليومية" />
+                <TextView style="@style/Hint"
+                    android:text="المساعد يبادر بنفسه: الصبح يذكرك بمواعيدك، بالليل يسألك شلون كان يومك، ويتابع وياك اللي حجيتله عليه." />
+                <CheckBox android:id="@+id/proactive" style="@style/Check" android:text="فعّل المتابعة اليومية" />
+                <TextView style="@style/Label" android:text="وقت رسالة الصبح" />
+                <EditText android:id="@+id/morningTime" style="@style/Field" android:inputType="time" android:textDirection="ltr" />
+                <TextView style="@style/Label" android:text="وقت رسالة الليل" />
+                <EditText android:id="@+id/eveningTime" style="@style/Field" android:inputType="time" android:textDirection="ltr" />
+                <TextView android:id="@+id/saveProactive" style="@style/BtnSecondary" android:text="حفظ الأوقات" />
+                <TextView style="@style/Label" android:text="المتابعات الجاية" />
+                <LinearLayout android:id="@+id/followups" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- memory -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🧠  شنو يعرف عنك" />
+                <TextView style="@style/Hint" android:text="يحفظها بنفسه من حجيك. امسح أي شي بـ ✕ أو كله: انسى كذا." />
+                <LinearLayout android:id="@+id/memoryList" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
+                <TextView android:id="@+id/clearMemory" style="@style/BtnSecondary" android:text="مسح كل الذاكرة" />
+            </LinearLayout>
+
+            <!-- notes -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="📝  ملاحظاتي" />
+                <TextView android:id="@+id/notes" style="@style/Hint" android:textColor="@color/text"
+                    android:textIsSelectable="true" />
+                <TextView android:id="@+id/clearNotes" style="@style/BtnSecondary" android:text="مسح الملاحظات" />
+            </LinearLayout>
+
+            <!-- recordings -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🎧  تسجيلاتي الصوتية" />
+                <LinearLayout android:id="@+id/recordings" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
