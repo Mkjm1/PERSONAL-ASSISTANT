@@ -82,6 +82,17 @@
                 <CheckBox android:id="@+id/sideKeyLive" style="@style/Check" android:text="الزر الجانبي يفتح الاتصال المباشر فوراً" />
             </LinearLayout>
 
+            <!-- auto send -->
+            <LinearLayout style="@style/Section">
+                <TextView style="@style/SectionTitle" android:text="🤖  الإرسال التلقائي للرسائل" />
+                <TextView style="@style/Hint"
+                    android:text="حتى المساعد يدز الرسالة بنفسه بالواتساب والتيليگرام والإنستا والماسنجر بدون ما تضغط إرسال. يسأل منك تأكيد قبل كل رسالة.\n\nالخطوات: افتح إمكانية الوصول ← التطبيقات المثبتة ← مساعدي - إرسال تلقائي ← شغّله.\nإذا كتلك (إعداد مقيّد): افتح معلومات التطبيق ← ⋮ فوق ← السماح بالإعدادات المقيدة، وارجع شغّله." />
+                <TextView android:id="@+id/autoSendStatus" style="@style/Hint" android:layout_marginTop="8dp"
+                    android:textColor="@color/text" android:textStyle="bold" />
+                <TextView android:id="@+id/autoSendOpen" style="@style/BtnSecondary" android:text="فتح إعدادات إمكانية الوصول" />
+                <TextView android:id="@+id/appInfo" style="@style/BtnSecondary" android:layout_marginTop="8dp" android:text="معلومات التطبيق (للإعدادات المقيدة)" />
+            </LinearLayout>
+
             <!-- voice -->
             <LinearLayout style="@style/Section">
                 <TextView style="@style/SectionTitle" android:text="🎙  البصمة والصوت" />

@@ -32,6 +32,16 @@ object ArabicText {
 }
 
 object Util {
+    val PERMS: Array<String> = buildList {
+        add(android.Manifest.permission.RECORD_AUDIO)
+        add(android.Manifest.permission.READ_CONTACTS)
+        add(android.Manifest.permission.CALL_PHONE)
+        add(android.Manifest.permission.READ_CALENDAR)
+        add(android.Manifest.permission.WRITE_CALENDAR)
+        add(android.Manifest.permission.SEND_SMS)
+        if (android.os.Build.VERSION.SDK_INT >= 33) add(android.Manifest.permission.POST_NOTIFICATIONS)
+    }.toTypedArray()
+
     fun has(ctx: Context, perm: String) =
         ContextCompat.checkSelfPermission(ctx, perm) == PackageManager.PERMISSION_GRANTED
 

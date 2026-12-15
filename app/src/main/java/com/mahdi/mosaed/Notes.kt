@@ -23,5 +23,12 @@ object Notes {
         sp(ctx).edit().putString("list", arr.toString()).apply()
     }
 
+    fun remove(ctx: Context, time: Long) {
+        val arr = try { JSONArray(sp(ctx).getString("list", "[]")) } catch (e: Exception) { JSONArray() }
+        val out = JSONArray()
+        for (i in 0 until arr.length()) if (arr.getJSONObject(i).optLong("t") != time) out.put(arr.getJSONObject(i))
+        sp(ctx).edit().putString("list", out.toString()).apply()
+    }
+
     fun clear(ctx: Context) = sp(ctx).edit().putString("list", "[]").apply()
 }

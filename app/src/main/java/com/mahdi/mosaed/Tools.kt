@@ -19,7 +19,21 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /** Executes Gemini function calls. Must be called on the main thread. */
-class ToolExecutor(private val act: android.app.Activity, private val host: ChatBase?) {
+class ToolExecutor(private val act: android.content.Context, private val host: ChatBase?) {
+
+    /** Opens an activity from an Activity or from the call service. */
+    private fun start(i: Intent) {
+        if (act !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        start(i)
+    }
+
+    /** Ask for a missing permission when we are on a screen; tell the model either way. */
+    private fun needPermission(vararg perms: String, what: String): JSONObject {
+        host?.let { h -> h.runOnUiThread { h.requestPermissions(arrayOf(*perms), 20) } }
+        return err("$what permission is not granted. " +
+            (if (host != null) "A permission dialog is now shown: tell the user to press Allow and then ask again."
+            else "Tell the user to open the مساعدي app once and allow it (or press (منح الصلاحيات) in settings), then ask again."))
+    }
 
     private val prefs = Prefs(act)
 
@@ -36,6 +50,7 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
         when (name) {
             "call_contact" -> callContact(args)
             "send_whatsapp" -> sendWhatsapp(args)
+            "send_message" -> sendMessageApp(args)
             "send_sms" -> sendSms(args)
             "send_email" -> sendEmail(args)
             "open_app" -> openApp(args)
@@ -66,7 +81,7 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
     // ---------- contacts ----------
 
     private fun resolveContact(query: String, uri: Uri, valueCol: String): Resolve {
-        if (!has(Manifest.permission.READ_CONTACTS)) return Resolve.Fail(err("Contacts: $permHint"))
+        if (!has(Manifest.permission.READ_CONTACTS)) return Resolve.Fail(needPermission(Manifest.permission.READ_CONTACTS, what = "Contacts"))
         val all = mutableListOf<Contact>()
         act.contentResolver.query(uri, arrayOf(ContactsContract.Contacts.DISPLAY_NAME, valueCol), null, null, null)?.use { c ->
             while (c.moveToNext()) {
@@ -129,7 +144,86 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
         val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         Util.whatsappPackage(act)?.let { i.setPackage(it) }
         deferred.add(i)
+        if (msg.isNotBlank() && AutoSend.enabled(act)) {
+            AutoSend.arm(setOf("com.whatsapp", "com.whatsapp.w4b"), msg, needType = false)
+            return ok("WhatsApp chat with ${c.name} will open and the message will be SENT automatically.")
+        }
         return ok("WhatsApp chat with ${c.name} will open with the message typed. The user must press the send button in WhatsApp.")
+    }
+
+    private val usernameRe = Regex("^[A-Za-z0-9._]{2,32}$")
+
+    private fun firstInstalled(vararg pkgs: String) = pkgs.firstOrNull { Util.installed(act, it) }
+
+    private fun copy(text: String) {
+        try {
+            act.getSystemService(android.content.ClipboardManager::class.java)
+                ?.setPrimaryClip(android.content.ClipData.newPlainText("message", text))
+        } catch (_: Exception) {}
+    }
+
+    /** Message someone by name, phone or username on WhatsApp, Telegram, Instagram, Messenger, Viber or SMS. */
+    private fun sendMessageApp(a: JSONObject): JSONObject {
+        val app = a.optString("app").lowercase().trim()
+        val to = a.optString("recipient").trim().removePrefix("@")
+        val msg = a.optString("message").trim()
+        if (msg.isEmpty()) return err("Message text is empty. Ask the user what to write.")
+        if (to.isEmpty()) return err("No recipient. Ask the user who to send it to.")
+        val digits = to.count { it.isDigit() }
+        val auto = AutoSend.enabled(act)
+
+        fun phoneOf(): String? = when {
+            digits >= 6 -> Util.intl(to, prefs.countryCode)
+            else -> when (val r = resolvePhone(JSONObject().put("contact_name", to))) {
+                is Resolve.Found -> Util.intl(r.c.value, prefs.countryCode)
+                is Resolve.Fail -> null
+            }
+        }
+
+        when (app) {
+            "whatsapp", "واتساب" -> return sendWhatsapp(JSONObject()
+                .put(if (digits >= 6) "phone_number" else "contact_name", to).put("message", msg))
+            "sms", "رسالة" -> return sendSms(JSONObject()
+                .put(if (digits >= 6) "phone_number" else "contact_name", to).put("message", msg))
+            "telegram", "تلغرام", "تليجرام" -> {
+                val pkg = firstInstalled("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram")
+                    ?: return err("Telegram is not installed.")
+                val target = when {
+                    digits >= 6 -> "+" + Util.intl(to, prefs.countryCode)
+                    usernameRe.matches(to) && !Util.hasArabic(to) -> to
+                    else -> phoneOf()?.let { "+$it" }
+                        ?: return err("Couldn't find "$to" in contacts. Ask for their Telegram username or number.")
+                }
+                deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$target?text=" + Uri.encode(msg))).setPackage(pkg))
+                if (auto) AutoSend.arm(setOf(pkg), msg, needType = false)
+            }
+            "instagram", "انستا", "انستغرام" -> {
+                if (!usernameRe.matches(to) || Util.hasArabic(to))
+                    return err("Instagram needs the exact username (e.g. ali.k). Ask the user for it and remember it for next time.")
+                val pkg = firstInstalled("com.instagram.android") ?: return err("Instagram is not installed.")
+                copy(msg)
+                deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("https://ig.me/m/$to")).setPackage(pkg))
+                if (auto) AutoSend.arm(setOf(pkg), msg, needType = true)
+            }
+            "messenger", "facebook", "ماسنجر" -> {
+                if (!usernameRe.matches(to) || Util.hasArabic(to))
+                    return err("Messenger needs the Facebook username. Ask the user for it.")
+                val pkg = firstInstalled("com.facebook.orca", "com.facebook.katana") ?: return err("Messenger is not installed.")
+                copy(msg)
+                deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("https://m.me/$to")).setPackage(pkg))
+                if (auto) AutoSend.arm(setOf(pkg), msg, needType = true)
+            }
+            "viber", "فايبر" -> {
+                val pkg = firstInstalled("com.viber.voip") ?: return err("Viber is not installed.")
+                val num = phoneOf() ?: return err("Couldn't find "$to" in contacts. Ask for the number.")
+                copy(msg)
+                deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("viber://chat?number=%2B$num")).setPackage(pkg))
+                if (auto) AutoSend.arm(setOf(pkg), msg, needType = true)
+            }
+            else -> return err("Unsupported app. Supported: whatsapp, telegram, instagram, messenger, viber, sms.")
+        }
+        return ok(if (auto) "The $app chat with $to will open and the message will be typed and SENT automatically."
+        else "The $app chat with $to will open with the message ready (copied, paste it if the box is empty). The user must press send. Tip: they can enable auto-send in settings.")
     }
 
     private fun sendSms(a: JSONObject): JSONObject {
@@ -233,7 +327,7 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         val label = a.optString("label")
         if (label.isNotBlank()) i.putExtra(AlarmClock.EXTRA_MESSAGE, label)
-        act.startActivity(i)
+        start(i)
         return ok(String.format("Alarm set for %02d:%02d.", h, m))
     }
 
@@ -301,7 +395,10 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
             endMs = end.atZone(zone).toInstant().toEpochMilli().coerceAtLeast(startMs + 60_000)
         }
 
-        if (has(Manifest.permission.WRITE_CALENDAR) && has(Manifest.permission.READ_CALENDAR)) {
+        if (!has(Manifest.permission.WRITE_CALENDAR) || !has(Manifest.permission.READ_CALENDAR)) {
+            return needPermission(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR, what = "Calendar")
+        }
+        run {
             val calId = findCalendarId()
             if (calId != null) {
                 val v = ContentValues().apply {
@@ -348,7 +445,7 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
         val text = a.optString("text").trim()
         if (text.isEmpty()) return err("Note is empty.")
         Notes.add(act, text)
-        return ok("Note saved.")
+        return ok("Note saved in the مساعدي app notes (the user can see them from the 📝 button at the top of the chat screen).")
     }
 
     private fun listNotes(): JSONObject {
@@ -442,7 +539,7 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
     }
 
     private fun readCalendar(a: JSONObject): JSONObject {
-        if (!has(Manifest.permission.READ_CALENDAR)) return err("Calendar: $permHint")
+        if (!has(Manifest.permission.READ_CALENDAR)) return needPermission(Manifest.permission.READ_CALENDAR, what = "Calendar")
         val day = try { LocalDate.parse(a.optString("from_date").trim()) } catch (e: Exception) { LocalDate.now() }
         val days = a.optInt("days", 1).coerceIn(1, 31)
         val from = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -465,6 +562,11 @@ class ToolExecutor(private val act: android.app.Activity, private val host: Chat
   "parameters":{"type":"OBJECT","properties":{
     "contact_name":{"type":"STRING"},"phone_number":{"type":"STRING"},
     "message":{"type":"STRING","description":"Message text, in the language the user wants."}},"required":["message"]}},
+ {"name":"send_message","description":"Send a message to someone on a messaging app by contact name, phone number or username: whatsapp, telegram, instagram, messenger, viber or sms. Before calling, confirm the recipient and the exact message with the user unless they already dictated both clearly.",
+  "parameters":{"type":"OBJECT","properties":{
+    "app":{"type":"STRING","enum":["whatsapp","telegram","instagram","messenger","viber","sms"]},
+    "recipient":{"type":"STRING","description":"Contact name as the user said it, phone number, or @username (Instagram/Messenger need the username)."},
+    "message":{"type":"STRING"}},"required":["app","recipient","message"]}},
  {"name":"send_sms","description":"Send a normal SMS text message directly.",
   "parameters":{"type":"OBJECT","properties":{
     "contact_name":{"type":"STRING"},"phone_number":{"type":"STRING"},"message":{"type":"STRING"}},"required":["message"]}},

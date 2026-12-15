@@ -37,6 +37,14 @@
             android:textStyle="bold" />
 
         <ImageButton
+            android:id="@+id/btnNotes"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="ملاحظاتي"
+            android:src="@drawable/ic_notes" />
+
+        <ImageButton
             android:id="@+id/btnNewChat"
             android:layout_width="46dp"
             android:layout_height="46dp"

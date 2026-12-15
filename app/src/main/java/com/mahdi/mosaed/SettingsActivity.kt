@@ -27,15 +27,7 @@ class SettingsActivity : Activity() {
 
     private lateinit var prefs: Prefs
 
-    private val perms: Array<String> = buildList {
-        add(Manifest.permission.RECORD_AUDIO)
-        add(Manifest.permission.READ_CONTACTS)
-        add(Manifest.permission.CALL_PHONE)
-        add(Manifest.permission.READ_CALENDAR)
-        add(Manifest.permission.WRITE_CALENDAR)
-        add(Manifest.permission.SEND_SMS)
-        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
-    }.toTypedArray()
+    private val perms: Array<String> = Util.PERMS
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +91,14 @@ class SettingsActivity : Activity() {
             }
         }
         findViewById<View>(R.id.clearNotes).setOnClickListener { Notes.clear(this); refresh() }
+        findViewById<View>(R.id.autoSendOpen).setOnClickListener {
+            try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+        }
+        findViewById<View>(R.id.appInfo).setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+            } catch (_: Exception) {}
+        }
 
         val proactive = findViewById<CheckBox>(R.id.proactive)
         val morning = findViewById<EditText>(R.id.morningTime)
@@ -155,6 +155,8 @@ class SettingsActivity : Activity() {
     }
 
     private fun refresh() {
+        findViewById<TextView>(R.id.autoSendStatus).text =
+            if (AutoSend.enabled(this)) "✅ الإرسال التلقائي شغال" else "⛔ مطفي: الرسائل تنفتح جاهزة وإنت تضغط إرسال"
         val missing = perms.filter { !Util.has(this, it) }
         findViewById<TextView>(R.id.permStatus).text =
             if (missing.isEmpty()) "✅ كل الصلاحيات ممنوحة"

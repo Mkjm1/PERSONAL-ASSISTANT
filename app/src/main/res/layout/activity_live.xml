@@ -6,10 +6,27 @@
     android:gravity="center_horizontal"
     android:layoutDirection="rtl"
     android:orientation="vertical"
-    android:paddingTop="40dp"
+    android:paddingTop="12dp"
     android:paddingBottom="36dp">
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageButton
+            android:id="@+id/btnMinimize"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="8dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="تصغير"
+            android:rotation="-90"
+            android:src="@drawable/ic_back_w" />
+    </FrameLayout>
+
     <TextView
+        android:id="@+id/callTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="مساعدي"
@@ -77,6 +94,7 @@
         android:textSize="19sp" />
 
     <LinearLayout
+        android:id="@+id/controls"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"

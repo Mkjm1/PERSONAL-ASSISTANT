@@ -135,6 +135,12 @@ abstract class ChatBase : Activity() {
             if (isSheet) finish()
         }
         findViewById<View>(R.id.btnNewChat)?.setOnClickListener { newChat() }
+        findViewById<View>(R.id.btnNotes)?.setOnClickListener { startActivity(Intent(this, NotesActivity::class.java)) }
+        if (!isSheet && !prefs.askedPerms) {
+            prefs.askedPerms = true
+            val missing = Util.PERMS.filter { !Util.has(this, it) }
+            if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 30)
+        }
 
         sendBtn.setOnClickListener { sendTyped() }
         input.setOnEditorActionListener { _, id, _ ->
@@ -317,6 +323,7 @@ abstract class ChatBase : Activity() {
     }
 
     private fun openLiveCall() {
+        if (prefs.apiKey.isBlank()) { addBot("حط مفتاح Gemini API من الإعدادات ⚙ أول."); return }
         tts?.stop(); afterSpeech = null
         if (listening) stopListening()
         startActivity(Intent(this, LiveCallActivity::class.java))

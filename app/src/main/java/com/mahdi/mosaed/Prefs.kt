@@ -57,6 +57,10 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("chat_start", 0L)
         set(v) = sp.edit().putLong("chat_start", v).apply()
 
+    var askedPerms: Boolean
+        get() = sp.getBoolean("asked_perms", false)
+        set(v) = sp.edit().putBoolean("asked_perms", v).apply()
+
     var proactive: Boolean
         get() = sp.getBoolean("proactive", true)
         set(v) = sp.edit().putBoolean("proactive", v).apply()
