@@ -91,6 +91,11 @@ class SettingsActivity : Activity() {
             }
         }
         findViewById<View>(R.id.clearNotes).setOnClickListener { Notes.clear(this); refresh() }
+        findViewById<View>(R.id.overlayOpen).setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName")))
+            } catch (_: Exception) {}
+        }
         findViewById<View>(R.id.autoSendOpen).setOnClickListener {
             try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
         }
@@ -155,6 +160,8 @@ class SettingsActivity : Activity() {
     }
 
     private fun refresh() {
+        findViewById<TextView>(R.id.overlayStatus).text =
+            if (Settings.canDrawOverlays(this)) "✅ يكدر ينفذ أوامرك وإنت برا التطبيق" else "⛔ الظهور فوق التطبيقات مطفي"
         findViewById<TextView>(R.id.autoSendStatus).text =
             if (AutoSend.enabled(this)) "✅ الإرسال التلقائي شغال" else "⛔ مطفي: الرسائل تنفتح جاهزة وإنت تضغط إرسال"
         val missing = perms.filter { !Util.has(this, it) }

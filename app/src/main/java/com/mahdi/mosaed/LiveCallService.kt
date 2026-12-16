@@ -187,7 +187,13 @@ class LiveCallService : Service(), LiveSession.Listener {
     }
 
     private fun launch(i: Intent) {
-        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // from the (floating) call window if it is there: Android allows that even when we are in the background
+        val screen = ui as? android.app.Activity
+        try {
+            if (screen != null && !screen.isFinishing) { screen.startActivity(i); return }
+        } catch (_: Exception) {}
+        try { startActivity(i) }
         catch (e: ActivityNotFoundException) { Toast.makeText(this, "ما لكيت تطبيق يفتح هذا", Toast.LENGTH_LONG).show() }
         catch (e: SecurityException) { Toast.makeText(this, "ناقصة صلاحية", Toast.LENGTH_LONG).show() }
     }

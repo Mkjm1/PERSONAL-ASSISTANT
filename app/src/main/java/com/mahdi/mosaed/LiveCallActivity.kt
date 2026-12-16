@@ -68,11 +68,29 @@ class LiveCallActivity : Activity(), LiveCallService.Ui {
         LiveCallService.ui = this
 
         if (prefs.apiKey.isBlank()) { status.text = "حط مفتاح Gemini من الإعدادات أول"; return }
+        askOverlayOnce()
         if (LiveCallService.running()) { render(); return }
         val need = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33 && !Util.has(this, Manifest.permission.POST_NOTIFICATIONS)) need.add(Manifest.permission.POST_NOTIFICATIONS)
         if (!Util.has(this, Manifest.permission.RECORD_AUDIO)) requestPermissions(need.toTypedArray(), 7)
         else LiveCallService.start(this)
+    }
+
+    /** "Display over other apps" lets the call open apps for you while it runs in the background. */
+    private fun askOverlayOnce() {
+        if (android.provider.Settings.canDrawOverlays(this) || prefs.askedOverlay) return
+        prefs.askedOverlay = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle("صلاحية وحدة حتى يشتغل أحسن")
+            .setMessage("حتى أكدر أفتح لك التطبيقات وأنفذ أوامرك وإنت طالع من التطبيق والمكالمة شغالة، فعّل (الظهور فوق التطبيقات الأخرى) لمساعدي.")
+            .setPositiveButton("فعّلها") { _, _ ->
+                try {
+                    startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:$packageName")))
+                } catch (_: Exception) {}
+            }
+            .setNegativeButton("بعدين", null)
+            .show()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

@@ -40,6 +40,9 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
     /** Screens to open after the assistant finishes speaking (calls, WhatsApp, apps...). */
     val deferred = mutableListOf<Intent>()
 
+    /** Short Iraqi confirmation for each finished action (lets the app answer instantly). */
+    val said = mutableListOf<String>()
+
     private data class Contact(val name: String, val value: String)
     private sealed class Resolve {
         data class Found(val c: Contact) : Resolve()
@@ -130,7 +133,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         val uri = Uri.fromParts("tel", c.value, null)
         val i = if (has(Manifest.permission.CALL_PHONE)) Intent(Intent.ACTION_CALL, uri) else Intent(Intent.ACTION_DIAL, uri)
         deferred.add(i)
-        return ok("Calling ${c.name} (${c.value}) right after you speak.")
+        said.add("دا أتصل على ${c.name} 📞"); return ok("Calling ${c.name} (${c.value}) right after you speak.")
     }
 
     private fun sendWhatsapp(a: JSONObject): JSONObject {
@@ -146,9 +149,9 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         deferred.add(i)
         if (msg.isNotBlank() && AutoSend.enabled(act)) {
             AutoSend.arm(setOf("com.whatsapp", "com.whatsapp.w4b"), msg, needType = false)
-            return ok("WhatsApp chat with ${c.name} will open and the message will be SENT automatically.")
+            said.add("دا أدز الرسالة لـ ${c.name} بالواتساب ✅"); return ok("WhatsApp chat with ${c.name} will open and the message will be SENT automatically.")
         }
-        return ok("WhatsApp chat with ${c.name} will open with the message typed. The user must press the send button in WhatsApp.")
+        said.add("فتحت محادثة ${c.name} بالواتساب والرسالة جاهزة، بس اضغط إرسال ✅"); return ok("WhatsApp chat with ${c.name} will open with the message typed. The user must press the send button in WhatsApp.")
     }
 
     private val usernameRe = Regex("^[A-Za-z0-9._]{2,32}$")
@@ -222,6 +225,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
             }
             else -> return err("Unsupported app. Supported: whatsapp, telegram, instagram, messenger, viber, sms.")
         }
+        said.add(if (auto) "دا أدز الرسالة لـ $to بـ $app ✅" else "فتحت محادثة $to بـ $app والرسالة جاهزة، بس اضغط إرسال ✅")
         return ok(if (auto) "The $app chat with $to will open and the message will be typed and SENT automatically."
         else "The $app chat with $to will open with the message ready (copied, paste it if the box is empty). The user must press send. Tip: they can enable auto-send in settings.")
     }
@@ -237,7 +241,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
             val sm: SmsManager = if (Build.VERSION.SDK_INT >= 31) act.getSystemService(SmsManager::class.java)
             else @Suppress("DEPRECATION") SmsManager.getDefault()
             sm.sendMultipartTextMessage(c.value, null, sm.divideMessage(msg), null, null)
-            return ok("SMS sent to ${c.name}.")
+            said.add("دزيت الرسالة لـ ${c.name} ✅"); return ok("SMS sent to ${c.name}.")
         }
         deferred.add(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${c.value}")).putExtra("sms_body", msg))
         return ok("Messages app will open with the text. The user must press send.")
@@ -312,7 +316,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         }
         val i = pm.getLaunchIntentForPackage(found.second) ?: return err("Cannot open ${found.first}")
         deferred.add(i)
-        return ok("Opening ${found.first}.")
+        said.add("فتحت لك ${found.first} ✅"); return ok("Opening ${found.first}.")
     }
 
     // ---------- alarms, timers, calendar ----------
@@ -328,7 +332,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         val label = a.optString("label")
         if (label.isNotBlank()) i.putExtra(AlarmClock.EXTRA_MESSAGE, label)
         start(i)
-        return ok(String.format("Alarm set for %02d:%02d.", h, m))
+        said.add(String.format("ضبطت المنبه على %02d:%02d ⏰", h, m)); return ok(String.format("Alarm set for %02d:%02d.", h, m))
     }
 
     private fun setTimer(a: JSONObject): JSONObject {
@@ -340,7 +344,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         val label = a.optString("label")
         if (label.isNotBlank()) i.putExtra(AlarmClock.EXTRA_MESSAGE, label)
         act.startActivity(i)
-        return ok("Timer started for $s seconds.")
+        said.add(if (s >= 60) "شغلت مؤقت ${s / 60} دقيقة ⏱" else "شغلت مؤقت $s ثانية ⏱"); return ok("Timer started for $s seconds.")
     }
 
     private fun parseDateTime(s: String): LocalDateTime? {
@@ -425,7 +429,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
                         }
                         act.contentResolver.insert(CalendarContract.Reminders.CONTENT_URI, r)
                     }
-                    return ok("Event \"$title\" saved for $start with a reminder $reminder minutes before.")
+                    said.add("سجلت «$title» بالتقويم ${start.toLocalDate()} الساعة ${start.toLocalTime()}، وأذكرك قبلها بـ $reminder دقيقة 📅"); return ok("Event \"$title\" saved for $start with a reminder $reminder minutes before.")
                 }
             }
         }
@@ -445,7 +449,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         val text = a.optString("text").trim()
         if (text.isEmpty()) return err("Note is empty.")
         Notes.add(act, text)
-        return ok("Note saved in the مساعدي app notes (the user can see them from the 📝 button at the top of the chat screen).")
+        said.add("سجلت الملاحظة 📝"); return ok("Note saved in the مساعدي app notes (the user can see them from the 📝 button at the top of the chat screen).")
     }
 
     private fun listNotes(): JSONObject {
@@ -481,7 +485,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
         val q = a.optString("query").trim()
         if (q.isEmpty()) return err("Empty query.")
         deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(q))))
-        return ok("Opening Google search for: $q")
+        said.add("دا أبحث لك عن: $q 🔎"); return ok("Opening Google search for: $q")
     }
 
     private fun navigate(a: JSONObject): JSONObject {
@@ -491,7 +495,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(d))).setPackage("com.google.android.apps.maps")
         else Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(d)))
         deferred.add(i)
-        return ok("Opening maps navigation to $d")
+        said.add("فتحت لك الخرائط على $d 🗺"); return ok("Opening maps navigation to $d")
     }
 
     // ---------- memory & follow-ups ----------
@@ -548,6 +552,10 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
     }
 
     companion object {
+        /** Actions whose result needs no further thinking: answer instantly with [said]. */
+        val FAST = setOf("call_contact", "send_whatsapp", "send_message", "send_sms", "open_app", "set_alarm",
+            "set_timer", "add_calendar_event", "save_note", "web_search", "navigate_to")
+
         val DECLARATIONS: JSONArray by lazy {
             JSONArray().put(JSONObject().put("functionDeclarations", JSONArray(DECL_JSON)))
         }

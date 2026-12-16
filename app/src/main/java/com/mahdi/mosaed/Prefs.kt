@@ -13,7 +13,8 @@ class Prefs(ctx: Context) {
         get() {
             val m = (sp.getString("model", "") ?: "").trim()
             // the old default became a slow "thinking" model, move to the fast one
-            return if (m.isBlank() || m == "gemini-flash-latest") DEFAULT_MODEL else m
+            // old defaults move to the current recommended model
+            return if (m.isBlank() || m == "gemini-flash-latest" || m == "gemini-3.5-flash-lite") DEFAULT_MODEL else m
         }
         set(v) = sp.edit().putString("model", v.trim()).apply()
 
@@ -57,6 +58,10 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("chat_start", 0L)
         set(v) = sp.edit().putLong("chat_start", v).apply()
 
+    var askedOverlay: Boolean
+        get() = sp.getBoolean("asked_overlay", false)
+        set(v) = sp.edit().putBoolean("asked_overlay", v).apply()
+
     var askedPerms: Boolean
         get() = sp.getBoolean("asked_perms", false)
         set(v) = sp.edit().putBoolean("asked_perms", v).apply()
@@ -74,7 +79,9 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("evening", v.trim()).apply()
 
     companion object {
-        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
+        /** Best balance: fast, and reliable at doing actions (tools). */
+        const val DEFAULT_MODEL = "gemini-3.6-flash"
+        const val FALLBACK_MODEL = "gemini-3.5-flash-lite"
         const val DEFAULT_LIVE_MODEL = "gemini-3.8-live"
         const val FALLBACK_LIVE_MODEL = "gemini-3.1-flash-live-preview"
 

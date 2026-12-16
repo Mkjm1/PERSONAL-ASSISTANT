@@ -63,7 +63,7 @@
                     android:text="خذ مفتاح مجاني من: https://aistudio.google.com/apikey" />
                 <EditText android:id="@+id/apiKey" style="@style/Field" android:layout_marginTop="10dp"
                     android:hint="الصق المفتاح هنا" android:inputType="textPassword" android:textDirection="ltr" />
-                <TextView style="@style/Label" android:text="الموديل (السريع: gemini-3.5-flash-lite • الأذكى: gemini-3.8-flash)" />
+                <TextView style="@style/Label" android:text="الموديل — المنصوح: gemini-3.6-flash • الأسرع: gemini-3.5-flash-lite • الأذكى: gemini-3.8-flash" />
                 <EditText android:id="@+id/model" style="@style/Field" android:inputType="text" android:textDirection="ltr" />
                 <TextView style="@style/Label" android:text="رمز الدولة لأرقام الواتساب" />
                 <EditText android:id="@+id/countryCode" style="@style/Field" android:inputType="number" android:textDirection="ltr" />
@@ -80,6 +80,10 @@
                 <TextView style="@style/Label" android:text="موديل الاتصال" />
                 <EditText android:id="@+id/liveModel" style="@style/Field" android:inputType="text" android:textDirection="ltr" />
                 <CheckBox android:id="@+id/sideKeyLive" style="@style/Check" android:text="الزر الجانبي يفتح الاتصال المباشر فوراً" />
+                <TextView android:id="@+id/overlayStatus" style="@style/Hint" android:layout_marginTop="8dp"
+                    android:textColor="@color/text" android:textStyle="bold" />
+                <TextView android:id="@+id/overlayOpen" style="@style/BtnSecondary"
+                    android:text="السماح بالظهور فوق التطبيقات (حتى ينفذ أوامرك وإنت برا التطبيق)" />
             </LinearLayout>
 
             <!-- auto send -->

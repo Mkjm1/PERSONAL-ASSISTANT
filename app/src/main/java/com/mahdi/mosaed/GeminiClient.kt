@@ -8,7 +8,7 @@ import java.net.URL
 
 class GeminiException(val code: Int, message: String) : Exception(message)
 
-class GeminiClient(private val apiKey: String, private val model: String) {
+class GeminiClient(private val apiKey: String, private var model: String) {
 
     /** Fast replies: as little "thinking" as the model allows. */
     private fun thinkingConfig(): JSONObject? {
@@ -41,6 +41,13 @@ class GeminiClient(private val apiKey: String, private val model: String) {
                 if (e.code == 400 && body.has("generationConfig") &&
                     (e.message ?: "").contains("think", ignoreCase = true)) {
                     body.remove("generationConfig"); continue
+                }
+                // model name not available on this key -> use the dependable fast model
+                if (e.code == 404 && model != Prefs.FALLBACK_MODEL) {
+                    model = Prefs.FALLBACK_MODEL
+                    val t = thinkingConfig()
+                    if (t != null) body.put("generationConfig", JSONObject().put("thinkingConfig", t)) else body.remove("generationConfig")
+                    continue
                 }
                 if ((e.code == 500 || e.code == 503) && attempt < 3) { Thread.sleep(800L * attempt); continue }
                 throw e

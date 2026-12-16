@@ -625,15 +625,25 @@ abstract class ChatBase : Activity() {
                     if (calls.isEmpty()) { answer = sb.toString().trim(); break }
 
                     val respParts = JSONArray()
+                    var allFast = true
+                    tools.said.clear()
                     for (call in calls) {
                         val name = call.optString("name")
                         val args = call.optJSONObject("args") ?: JSONObject()
                         val result = onMain { tools.execute(name, args) }
+                        if (name !in ToolExecutor.FAST || result.optString("status") != "ok") allFast = false
                         val fr = JSONObject().put("name", name).put("response", result)
                         if (call.has("id")) fr.put("id", call.getString("id"))
                         respParts.put(JSONObject().put("functionResponse", fr))
                     }
                     history.put(JSONObject().put("role", "user").put("parts", respParts))
+                    // simple actions: answer right away instead of asking Gemini again (twice as fast)
+                    if (allFast && tools.said.isNotEmpty() && Util.hasArabic(text)) {
+                        val quick = tools.said.joinToString("\n")
+                        history.put(JSONObject().put("role", "model").put("parts", JSONArray().put(JSONObject().put("text", quick))))
+                        answer = quick
+                        break
+                    }
                 }
                 val finalText = answer ?: "تم."
                 main.post { finishReply(finalText, tools) }
