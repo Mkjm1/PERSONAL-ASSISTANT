@@ -192,7 +192,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
                     digits >= 6 -> "+" + Util.intl(to, prefs.countryCode)
                     usernameRe.matches(to) && !Util.hasArabic(to) -> to
                     else -> phoneOf()?.let { "+$it" }
-                        ?: return err("Couldn't find "$to" in contacts. Ask for their Telegram username or number.")
+                        ?: return err("Couldn't find \"$to\" in contacts. Ask for their Telegram username or number.")
                 }
                 deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$target?text=" + Uri.encode(msg))).setPackage(pkg))
                 if (auto) AutoSend.arm(setOf(pkg), msg, needType = false)
@@ -215,7 +215,7 @@ class ToolExecutor(private val act: android.content.Context, private val host: C
             }
             "viber", "فايبر" -> {
                 val pkg = firstInstalled("com.viber.voip") ?: return err("Viber is not installed.")
-                val num = phoneOf() ?: return err("Couldn't find "$to" in contacts. Ask for the number.")
+                val num = phoneOf() ?: return err("Couldn't find \"$to\" in contacts. Ask for the number.")
                 copy(msg)
                 deferred.add(Intent(Intent.ACTION_VIEW, Uri.parse("viber://chat?number=%2B$num")).setPackage(pkg))
                 if (auto) AutoSend.arm(setOf(pkg), msg, needType = true)
